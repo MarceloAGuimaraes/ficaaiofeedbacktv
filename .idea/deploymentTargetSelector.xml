@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-01T23:41:31.196310516Z">
+        <DropdownSelection timestamp="2026-12-09T22:21:31.251161269Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/home/marcelo/.android/avd/Television_720p.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/marcelo/.android/avd/Medium_Phone.avd" />
             </handle>
           </Target>
         </DropdownSelection>

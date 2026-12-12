@@ -20,6 +20,7 @@ import com.ficaaiofeedback.ficaaiofeedbacktv.model.Episode
 import com.ficaaiofeedback.ficaaiofeedbacktv.model.PlaybackServer
 import com.ficaaiofeedback.ficaaiofeedbacktv.model.Series
 import com.ficaaiofeedback.ficaaiofeedbacktv.ui.components.ServerPickerDialog
+import com.ficaaiofeedback.ficaaiofeedbacktv.ui.screens.EmbedPlayerScreen
 import com.ficaaiofeedback.ficaaiofeedbacktv.ui.screens.SeriesListScreen
 import com.ficaaiofeedback.ficaaiofeedbacktv.ui.screens.SeriesSeasonScreen
 import com.ficaaiofeedback.ficaaiofeedbacktv.ui.screens.VideoPlayerScreen
@@ -52,6 +53,8 @@ private fun FicaAiOFeedbackApp() {
     var selectedSeries by remember { mutableStateOf<Series?>(null) }
     var selectedEpisode by remember { mutableStateOf<Episode?>(null) }
     var selectedServer by remember { mutableStateOf(PlaybackServer.SERVER_1) }
+    // Embed opens its own screen instead of the native player.
+    var useEmbed by remember { mutableStateOf(false) }
     // The episode whose server is being chosen; the player opens once one is picked.
     var episodeAwaitingServer by remember { mutableStateOf<Episode?>(null) }
 
@@ -62,13 +65,23 @@ private fun FicaAiOFeedbackApp() {
     val episode = selectedEpisode
     when {
         series != null && episode != null ->
-            VideoPlayerScreen(series = series, episode = episode, initialServer = selectedServer)
+            if (useEmbed) {
+                EmbedPlayerScreen(series = series, episode = episode)
+            } else {
+                VideoPlayerScreen(series = series, episode = episode, initialServer = selectedServer)
+            }
         series != null -> {
             SeriesSeasonScreen(series = series, onEpisodeClick = { episodeAwaitingServer = it })
             episodeAwaitingServer?.let { pending ->
                 ServerPickerDialog(
                     onSelect = { server ->
                         selectedServer = server
+                        useEmbed = false
+                        selectedEpisode = pending
+                        episodeAwaitingServer = null
+                    },
+                    onSelectEmbed = {
+                        useEmbed = true
                         selectedEpisode = pending
                         episodeAwaitingServer = null
                     },

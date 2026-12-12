@@ -23,9 +23,16 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Text
 import com.ficaaiofeedback.ficaaiofeedbacktv.model.PlaybackServer
 
-/** Asks which server to play from before the player opens. Back dismisses it. */
+/**
+ * Asks which server to play from before the player opens, or whether to use the embedded web
+ * player instead (the fallback for when both servers fail). Back dismisses it.
+ */
 @Composable
-fun ServerPickerDialog(onSelect: (PlaybackServer) -> Unit, onDismiss: () -> Unit) {
+fun ServerPickerDialog(
+    onSelect: (PlaybackServer) -> Unit,
+    onSelectEmbed: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     Dialog(onDismissRequest = onDismiss) {
         val firstOption = remember { FocusRequester() }
         Column(
@@ -42,26 +49,35 @@ fun ServerPickerDialog(onSelect: (PlaybackServer) -> Unit, onDismiss: () -> Unit
                 fontSize = 20.sp,
             )
             PlaybackServer.entries.forEachIndexed { index, server ->
-                Button(
+                PickerOption(
+                    label = server.label,
                     onClick = { onSelect(server) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .tapToClick { onSelect(server) }
-                        .then(if (index == 0) Modifier.focusRequester(firstOption) else Modifier),
-                    // The theme's focused color is close to this dialog's background, so the focused
-                    // option looked empty; white makes it stand out.
-                    colors = ButtonDefaults.colors(
-                        containerColor = Color(0xFF3A3A3A),
-                        contentColor = Color.White,
-                        focusedContainerColor = Color.White,
-                        focusedContentColor = Color.Black,
-                    ),
-                ) {
-                    Text(text = server.label)
-                }
+                    modifier = if (index == 0) Modifier.focusRequester(firstOption) else Modifier,
+                )
             }
+            PickerOption(label = "Embed (experimental)", onClick = onSelectEmbed)
         }
         // Servidor 1 starts focused, so one press of the remote keeps today's behavior.
         LaunchedEffect(Unit) { firstOption.requestFocus() }
+    }
+}
+
+@Composable
+private fun PickerOption(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .tapToClick(onClick),
+        // The theme's focused color is close to this dialog's background, so the focused
+        // option looked empty; white makes it stand out.
+        colors = ButtonDefaults.colors(
+            containerColor = Color(0xFF3A3A3A),
+            contentColor = Color.White,
+            focusedContainerColor = Color.White,
+            focusedContentColor = Color.Black,
+        ),
+    ) {
+        Text(text = label)
     }
 }
